@@ -114,6 +114,16 @@ public class FreezeDialogManager {
         }
     }
 
+    public void closeDialog(Player player) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        try {
+            player.closeDialog();
+        } catch (Exception ignored) {
+        }
+    }
+
     private ActionButton parseActionButton(JsonObject actionRoot) {
         String defaultLabel = "Discord Odkaz (Kopírovat)";
         String defaultValue = "https://discord.gg/dMv59ydPaM";
