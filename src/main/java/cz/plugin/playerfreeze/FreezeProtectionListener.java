@@ -18,8 +18,12 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerToggleFlightEvent;
+
+import java.util.Locale;
 
 public class FreezeProtectionListener implements Listener {
 
@@ -27,6 +31,32 @@ public class FreezeProtectionListener implements Listener {
 
     public FreezeProtectionListener(PlayerFreezePlugin plugin) {
         this.plugin = plugin;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onKick(PlayerKickEvent event) {
+        Player player = event.getPlayer();
+        if (!plugin.getFreezeManager().isFrozen(player.getUniqueId())) {
+            return;
+        }
+        String reasonText = event.reason().toString().toLowerCase(Locale.ROOT);
+        if (reasonText.contains("fly")
+                || reasonText.contains("floating")
+                || reasonText.contains("moved wrongly")
+                || reasonText.contains("moved too quickly")
+                || event.getCause() == PlayerKickEvent.Cause.FLYING_PLAYER
+                || event.getCause() == PlayerKickEvent.Cause.FLYING_VEHICLE) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onToggleFlight(PlayerToggleFlightEvent event) {
+        Player player = event.getPlayer();
+        if (plugin.getFreezeManager().isFrozen(player.getUniqueId()) && event.isFlying()) {
+            event.setCancelled(true);
+            player.setFlying(false);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
