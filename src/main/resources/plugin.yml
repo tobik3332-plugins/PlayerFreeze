@@ -1,10 +1,26 @@
 name: PlayerFreeze
 version: '${project.version}'
 main: cz.plugin.playerfreeze.PlayerFreezePlugin
-description: Freeze plugin for Paper 26.3 with freeze dialog, chat and Discord notifications
+description: Freeze plugin for Paper 26.3 with freeze dialog, Nexo/Bukkit sound, chat and Discord notifications
 api-version: '26.3'
 authors:
   - PlayerFreezeTeam
+softdepend:
+  - Nexo
+
+commands:
+  freeze:
+    description: Freezes a player
+    usage: /freeze <player>
+    permission: playerfreeze.freeze
+  unfreeze:
+    description: Unfreezes a player
+    usage: /unfreeze <player>
+    permission: playerfreeze.unfreeze
+  playerfreeze:
+    description: Reloads PlayerFreeze configuration and dialog
+    usage: /playerfreeze reload
+    permission: playerfreeze.reload
 
 permissions:
   playerfreeze.freeze:
