@@ -1,0 +1,56 @@
+# =====================================================================
+# PlayerFreeze - Konfigurace
+# Formátování zpráv podporuje:
+# - Klasické kódy: &a, &c, &7, &l...
+# - HEX barvy: &#FF5555 nebo <#FF5555>
+# - MiniMessage: <red>, <gradient:#ff0000:#00ff00>, <b>...</b>
+# =====================================================================
+
+# Přehled permisí pluginu a jejich význam:
+permissions-info:
+  playerfreeze-freeze: "playerfreeze.freeze - Umožňuje použít příkaz /freeze <hráč>."
+  playerfreeze-unfreeze: "playerfreeze.unfreeze - Umožňuje použít příkaz /unfreeze <hráč>."
+  playerfreeze-reload: "playerfreeze.reload - Umožňuje použít příkaz /playerfreeze reload."
+  playerfreeze-notifi: "playerfreeze.notifi - Zasílá upozornění ve hře o zmrazení, rozmrazení, odpojení a připojení zmraženého hráče."
+
+# Interval (v ticích, 20 ticků = 1s) pro kontrolu, zda má zmražený hráč otevřený dialog
+dialog-reopen-interval-ticks: 10
+
+discord-webhook:
+  enabled: false
+  url: ""
+  username: "PlayerFreeze"
+  # Dostupné placeholdery: %player%, %by%
+  messages:
+    freeze: "Hráč **%player%** byl zmražen administrátorem **%by%**."
+    unfreeze: "Hráč **%player%** byl rozmražen administrátorem **%by%**."
+    quit: "Zmražený hráč **%player%** se odpojil ze serveru (zmrazil: **%by%**)."
+    join: "Zmražený hráč **%player%** se znovu připojil na server (zmrazil: **%by%**)."
+
+# Dostupné placeholdery v chatových zprávách: %player%, %by%
+messages:
+  no-permission: "&cNa tento příkaz nemáš oprávnění."
+  player-not-found: "&cHráč &f%player% &cnebyl nalezen nebo není online."
+  cannot-freeze-self: "&cNemůžeš zmrazit sám sebe."
+  already-frozen: "&cHráč &f%player% &cje již zmražen."
+  not-frozen: "&cHráč &f%player% &cnení zmražen."
+  freeze-success-target: "&cByl jsi zmražen hráčem &f%by%&c."
+  freeze-success-sender: "&aÚspěšně jsi zmrazil hráče &f%player%&a."
+  unfreeze-success-target: "&aByl jsi rozmražen hráčem &f%by%&a."
+  unfreeze-success-sender: "&aÚspěšně jsi rozmrazil hráče &f%player%&a."
+  reload-success: "&aKonfigurace &fconfig.yml &ai dialog &ffreeze-dialog.json &abyly úspěšně znovu načteny."
+  usage-freeze: "&cPoužití: /freeze <hráč>"
+  usage-unfreeze: "&cPoužití: /unfreeze <hráč>"
+  usage-reload: "&cPoužití: /playerfreeze reload"
+
+  # Notifikace zasílané všem hráčům s permisí playerfreeze.notifi
+  notify:
+    freeze: "&8[&bPlayerFreeze&8] &eHráč &f%player% &ebyl zmražen hráčem &f%by%&e."
+    unfreeze: "&8[&bPlayerFreeze&8] &aHráč &f%player% &abyl rozmražen hráčem &f%by%&a."
+    quit: "&8[&bPlayerFreeze&8] &cZmražený hráč &f%player% &cse odpojil (zmrazil: &f%by%&c)."
+    join: "&8[&bPlayerFreeze&8] &6Zmražený hráč &f%player% &cse znovu připojil (zmrazil: &f%by%&6)."
+
+  # Blokování akcí zmraženého hráče
+  block-chat: "&cJsi zmražen, nemůžeš psát do chatu."
+  block-command: "&cJsi zmražen, nemůžeš používat příkazy."
+  block-interact: "&cJsi zmražen, nemůžeš interagovat ani provádět tuto akci."
