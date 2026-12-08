@@ -6,13 +6,14 @@
 
     <groupId>cz.plugin.playerfreeze</groupId>
     <artifactId>PlayerFreeze</artifactId>
-    <version>0.0.1</version>
+    <version>${revision}</version>
     <packaging>jar</packaging>
 
     <name>PlayerFreeze</name>
     <description>Paper 26.3 freeze plugin with dialog, Nexo/Bukkit sound, chat and Discord notifications</description>
 
     <properties>
+        <revision>0.0.1</revision>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -45,7 +46,7 @@
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
+                <artifactId>maven-compiler-plugin</groupId>
                 <version>3.13.0</version>
                 <configuration>
                     <release>25</release>
