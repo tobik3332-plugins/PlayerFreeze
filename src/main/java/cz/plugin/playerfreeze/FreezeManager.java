@@ -17,6 +17,7 @@ public class FreezeManager {
     private final PlayerFreezePlugin plugin;
     private final File frozenDataFile;
     private final Map<UUID, String> frozenPlayers = new ConcurrentHashMap<>();
+    private final Map<UUID, Boolean> previousAllowFlight = new ConcurrentHashMap<>();
     private final Set<UUID> notifiedDialogOpen = ConcurrentHashMap.newKeySet();
 
     public FreezeManager(PlayerFreezePlugin plugin) {
@@ -36,6 +37,9 @@ public class FreezeManager {
     public void freezePlayer(Player target, String frozenBy) {
         UUID uuid = target.getUniqueId();
         frozenPlayers.put(uuid, frozenBy);
+        previousAllowFlight.put(uuid, target.getAllowFlight());
+        target.setFlying(false);
+        target.setAllowFlight(true);
         notifiedDialogOpen.add(uuid);
         saveFrozenData();
 
@@ -48,11 +52,14 @@ public class FreezeManager {
     public void unfreezePlayer(UUID targetId, String targetName, String unfrozenBy) {
         String frozenBy = getFrozenBy(targetId);
         frozenPlayers.remove(targetId);
+        Boolean prevFlight = previousAllowFlight.remove(targetId);
         notifiedDialogOpen.remove(targetId);
         saveFrozenData();
 
         Player target = Bukkit.getPlayer(targetId);
         if (target != null && target.isOnline()) {
+            target.setFlying(false);
+            target.setAllowFlight(prevFlight != null && prevFlight);
             plugin.getDialogManager().closeDialog(target);
             plugin.getSoundPlayer().playUnfreezeSound(target);
             target.sendMessage(plugin.getFormattedMessage("messages.target.on-unfreeze", targetName, unfrozenBy));
@@ -74,6 +81,9 @@ public class FreezeManager {
         UUID uuid = player.getUniqueId();
         if (isFrozen(uuid)) {
             String frozenBy = getFrozenBy(uuid);
+            previousAllowFlight.putIfAbsent(uuid, player.getAllowFlight());
+            player.setFlying(false);
+            player.setAllowFlight(true);
             notifiedDialogOpen.add(uuid);
             plugin.notifyEvent("join", player.getName(), frozenBy);
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -91,6 +101,8 @@ public class FreezeManager {
             String frozenBy = entry.getValue();
             Player player = Bukkit.getPlayer(uuid);
             if (player != null && player.isOnline()) {
+                player.setFlying(false);
+                player.setAllowFlight(true);
                 if (!notifiedDialogOpen.contains(uuid)) {
                     notifiedDialogOpen.add(uuid);
                     player.sendMessage(plugin.getFormattedMessage("messages.target.on-dialog-reopen", player.getName(), frozenBy));
