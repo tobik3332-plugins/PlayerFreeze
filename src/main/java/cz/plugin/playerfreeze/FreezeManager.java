@@ -35,14 +35,24 @@ public class FreezeManager {
         frozenPlayers.put(target.getUniqueId(), frozenBy);
         saveFrozenData();
         plugin.getSoundPlayer().playFreezeSound(target);
+        target.sendMessage(plugin.getFormattedMessage("messages.target.on-freeze", target.getName(), frozenBy));
         plugin.getDialogManager().openFreezeDialog(target, frozenBy);
         plugin.notifyEvent("freeze", target.getName(), frozenBy);
     }
 
     public void unfreezePlayer(UUID targetId, String targetName, String unfrozenBy) {
+        String frozenBy = getFrozenBy(targetId);
         frozenPlayers.remove(targetId);
         saveFrozenData();
-        plugin.notifyEvent("unfreeze", targetName, unfrozenBy);
+
+        Player target = Bukkit.getPlayer(targetId);
+        if (target != null && target.isOnline()) {
+            plugin.getDialogManager().closeDialog(target);
+            plugin.getSoundPlayer().playUnfreezeSound(target);
+            target.sendMessage(plugin.getFormattedMessage("messages.target.on-unfreeze", targetName, unfrozenBy));
+        }
+
+        plugin.notifyEvent("unfreeze", targetName, frozenBy.isEmpty() ? unfrozenBy : unfrozenBy);
     }
 
     public void handleQuit(Player player) {
@@ -60,6 +70,7 @@ public class FreezeManager {
             plugin.notifyEvent("join", player.getName(), frozenBy);
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline() && isFrozen(uuid)) {
+                    player.sendMessage(plugin.getFormattedMessage("messages.target.on-join-while-frozen", player.getName(), frozenBy));
                     plugin.getDialogManager().openFreezeDialog(player, frozenBy);
                 }
             }, 5L);
@@ -70,6 +81,7 @@ public class FreezeManager {
         for (Map.Entry<UUID, String> entry : frozenPlayers.entrySet()) {
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player != null && player.isOnline()) {
+                player.sendMessage(plugin.getFormattedMessage("messages.target.on-dialog-reopen", player.getName(), entry.getValue()));
                 plugin.getDialogManager().openFreezeDialog(player, entry.getValue());
             }
         }
