@@ -16,6 +16,15 @@ permissions-info:
 # Interval (v ticích, 20 ticků = 1s) pro kontrolu, zda má zmražený hráč otevřený dialog
 dialog-reopen-interval-ticks: 10
 
+# Nastavení zvuku při zmrazení hráče
+# - Pro běžný zvuk: např. "ENTITY_ENDER_DRAGON_GROWL" nebo "minecraft:entity.warden.roar"
+# - Pro zvuk z Nexo: "nexo-<song_id>", např. "nexo-freeze_alarm"
+freeze-sound:
+  enabled: true
+  sound: "ENTITY_EXPERIENCE_ORB_PICKUP"
+  volume: 1.0
+  pitch: 1.0
+
 discord-webhook:
   enabled: false
   url: ""
