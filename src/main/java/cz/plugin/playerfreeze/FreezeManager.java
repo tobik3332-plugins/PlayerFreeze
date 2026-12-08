@@ -34,6 +34,7 @@ public class FreezeManager {
     public void freezePlayer(Player target, String frozenBy) {
         frozenPlayers.put(target.getUniqueId(), frozenBy);
         saveFrozenData();
+        plugin.getSoundPlayer().playFreezeSound(target);
         plugin.getDialogManager().openFreezeDialog(target, frozenBy);
         plugin.notifyEvent("freeze", target.getName(), frozenBy);
     }
