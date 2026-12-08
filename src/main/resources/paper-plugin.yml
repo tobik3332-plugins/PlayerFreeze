@@ -1,0 +1,21 @@
+name: PlayerFreeze
+version: '${project.version}'
+main: cz.plugin.playerfreeze.PlayerFreezePlugin
+description: Freeze plugin for Paper 26.3 with freeze dialog, chat and Discord notifications
+api-version: '26.3'
+authors:
+  - PlayerFreezeTeam
+
+permissions:
+  playerfreeze.freeze:
+    description: Allows freezing players with /freeze <player>
+    default: op
+  playerfreeze.unfreeze:
+    description: Allows unfreezing players with /unfreeze <player>
+    default: op
+  playerfreeze.reload:
+    description: Allows reloading config.yml and freeze-dialog.json via /playerfreeze reload
+    default: op
+  playerfreeze.notifi:
+    description: Receives notifications when a frozen player is frozen, unfrozen, quits or joins
+    default: op
