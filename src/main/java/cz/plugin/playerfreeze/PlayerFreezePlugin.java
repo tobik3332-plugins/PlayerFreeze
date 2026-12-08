@@ -12,6 +12,7 @@ public class PlayerFreezePlugin extends JavaPlugin {
     private FreezeManager freezeManager;
     private FreezeDialogManager dialogManager;
     private DiscordWebhookNotifier webhookNotifier;
+    private SoundPlayer soundPlayer;
     private BukkitTask dialogWatchdogTask;
 
     @Override
@@ -21,6 +22,7 @@ public class PlayerFreezePlugin extends JavaPlugin {
         this.dialogManager = new FreezeDialogManager(this);
         this.freezeManager = new FreezeManager(this);
         this.webhookNotifier = new DiscordWebhookNotifier(this);
+        this.soundPlayer = new SoundPlayer(this);
 
         FreezeCommands commands = new FreezeCommands(this);
         registerCommand("freeze", commands);
@@ -109,5 +111,9 @@ public class PlayerFreezePlugin extends JavaPlugin {
 
     public FreezeDialogManager getDialogManager() {
         return dialogManager;
+    }
+
+    public SoundPlayer getSoundPlayer() {
+        return soundPlayer;
     }
 }
