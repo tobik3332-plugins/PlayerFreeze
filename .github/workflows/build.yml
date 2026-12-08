@@ -1,0 +1,60 @@
+name: Build PlayerFreeze
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Calculate dynamic build version (X.Y.Z)
+        id: calc_version
+        run: |
+          # Počítá pořadové číslo buildu podle počtu commitů v aktuální větvi (1, 2, 3... 48 -> 0.4.8, 657 -> 6.5.7)
+          BUILD_NUM=$(git rev-list --count HEAD)
+          if [ "$BUILD_NUM" -lt 1 ]; then
+            BUILD_NUM=1
+          fi
+
+          HUNDREDS=$((BUILD_NUM / 100))
+          REM_HUNDREDS=$((BUILD_NUM % 100))
+          TENS=$((REM_HUNDREDS / 10))
+          UNITS=$((REM_HUNDREDS % 10))
+
+          VERSION="${HUNDREDS}.${TENS}.${UNITS}"
+          echo "build_num=$BUILD_NUM" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Spočítán build #${BUILD_NUM} -> verze ${VERSION}"
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Build with Maven
+        run: mvn -B package -Drevision=${{ steps.calc_version.outputs.version }}
+
+      - name: Prepare numbered and PlayerFreeze.jar artifacts
+        run: |
+          mkdir -p dist
+          cp target/PlayerFreeze.jar "dist/PlayerFreeze-${{ steps.calc_version.outputs.version }}.jar"
+          cp target/PlayerFreeze.jar "dist/PlayerFreeze.jar"
+
+      - name: Upload JAR artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayerFreeze-Build-${{ steps.calc_version.outputs.build_num }}-${{ steps.calc_version.outputs.version }}
+          path: dist/*.jar
