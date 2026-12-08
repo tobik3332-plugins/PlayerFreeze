@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -16,6 +17,7 @@ public class FreezeManager {
     private final PlayerFreezePlugin plugin;
     private final File frozenDataFile;
     private final Map<UUID, String> frozenPlayers = new ConcurrentHashMap<>();
+    private final Set<UUID> notifiedDialogOpen = ConcurrentHashMap.newKeySet();
 
     public FreezeManager(PlayerFreezePlugin plugin) {
         this.plugin = plugin;
@@ -32,8 +34,11 @@ public class FreezeManager {
     }
 
     public void freezePlayer(Player target, String frozenBy) {
-        frozenPlayers.put(target.getUniqueId(), frozenBy);
+        UUID uuid = target.getUniqueId();
+        frozenPlayers.put(uuid, frozenBy);
+        notifiedDialogOpen.add(uuid);
         saveFrozenData();
+
         plugin.getSoundPlayer().playFreezeSound(target);
         target.sendMessage(plugin.getFormattedMessage("messages.target.on-freeze", target.getName(), frozenBy));
         plugin.getDialogManager().openFreezeDialog(target, frozenBy);
@@ -43,6 +48,7 @@ public class FreezeManager {
     public void unfreezePlayer(UUID targetId, String targetName, String unfrozenBy) {
         String frozenBy = getFrozenBy(targetId);
         frozenPlayers.remove(targetId);
+        notifiedDialogOpen.remove(targetId);
         saveFrozenData();
 
         Player target = Bukkit.getPlayer(targetId);
@@ -57,6 +63,7 @@ public class FreezeManager {
 
     public void handleQuit(Player player) {
         UUID uuid = player.getUniqueId();
+        notifiedDialogOpen.remove(uuid);
         if (isFrozen(uuid)) {
             String frozenBy = getFrozenBy(uuid);
             plugin.notifyEvent("quit", player.getName(), frozenBy);
@@ -67,6 +74,7 @@ public class FreezeManager {
         UUID uuid = player.getUniqueId();
         if (isFrozen(uuid)) {
             String frozenBy = getFrozenBy(uuid);
+            notifiedDialogOpen.add(uuid);
             plugin.notifyEvent("join", player.getName(), frozenBy);
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline() && isFrozen(uuid)) {
@@ -79,16 +87,22 @@ public class FreezeManager {
 
     public void reopenDialogsForAllFrozen() {
         for (Map.Entry<UUID, String> entry : frozenPlayers.entrySet()) {
-            Player player = Bukkit.getPlayer(entry.getKey());
+            UUID uuid = entry.getKey();
+            String frozenBy = entry.getValue();
+            Player player = Bukkit.getPlayer(uuid);
             if (player != null && player.isOnline()) {
-                player.sendMessage(plugin.getFormattedMessage("messages.target.on-dialog-reopen", player.getName(), entry.getValue()));
-                plugin.getDialogManager().openFreezeDialog(player, entry.getValue());
+                if (!notifiedDialogOpen.contains(uuid)) {
+                    notifiedDialogOpen.add(uuid);
+                    player.sendMessage(plugin.getFormattedMessage("messages.target.on-dialog-reopen", player.getName(), frozenBy));
+                }
+                plugin.getDialogManager().openFreezeDialog(player, frozenBy);
             }
         }
     }
 
     public void loadFrozenData() {
         frozenPlayers.clear();
+        notifiedDialogOpen.clear();
         if (!frozenDataFile.exists()) {
             return;
         }
