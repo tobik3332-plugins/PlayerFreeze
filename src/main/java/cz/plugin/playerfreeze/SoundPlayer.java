@@ -19,21 +19,29 @@ public class SoundPlayer {
     }
 
     public void playFreezeSound(Player player) {
+        playConfiguredSound(player, "freeze-sound");
+    }
+
+    public void playUnfreezeSound(Player player) {
+        playConfiguredSound(player, "unfreeze-sound");
+    }
+
+    private void playConfiguredSound(Player player, String configPath) {
         if (player == null || !player.isOnline()) {
             return;
         }
-        boolean enabled = plugin.getConfig().getBoolean("freeze-sound.enabled", true);
+        boolean enabled = plugin.getConfig().getBoolean(configPath + ".enabled", true);
         if (!enabled) {
             return;
         }
 
-        String rawSound = plugin.getConfig().getString("freeze-sound.sound", "");
+        String rawSound = plugin.getConfig().getString(configPath + ".sound", "");
         if (rawSound == null || rawSound.isBlank()) {
             return;
         }
 
-        float volume = (float) plugin.getConfig().getDouble("freeze-sound.volume", 1.0);
-        float pitch = (float) plugin.getConfig().getDouble("freeze-sound.pitch", 1.0);
+        float volume = (float) plugin.getConfig().getDouble(configPath + ".volume", 1.0);
+        float pitch = (float) plugin.getConfig().getDouble(configPath + ".pitch", 1.0);
         String trimmed = rawSound.trim();
 
         if (trimmed.toLowerCase(Locale.ROOT).startsWith("nexo-")) {
@@ -44,7 +52,6 @@ public class SoundPlayer {
             if (playViaNexoApi(player, songId, volume, pitch)) {
                 return;
             }
-            // Fallback na custom sound key nexo:<songId> pokud Nexo API není k dispozici přes reflexi
             player.playSound(Sound.sound(Key.key("nexo", songId.toLowerCase(Locale.ROOT)), Sound.Source.MASTER, volume, pitch));
             return;
         }
@@ -61,7 +68,7 @@ public class SoundPlayer {
                     : Key.key("minecraft", trimmed.toLowerCase(Locale.ROOT).replace('.', '_'));
             player.playSound(Sound.sound(adventureKey, Sound.Source.MASTER, volume, pitch));
         } catch (Exception ex) {
-            plugin.getLogger().warning("Neplatný zvuk v freeze-sound.sound: " + trimmed);
+            plugin.getLogger().warning("Neplatný zvuk v " + configPath + ".sound: " + trimmed);
         }
     }
 
@@ -82,7 +89,6 @@ public class SoundPlayer {
                 player.playSound(adventureSound);
                 return true;
             }
-            // Alternativně přehrání přes play(Player, float, float) nebo play(Player)
             for (Method m : soundBuilderObj.getClass().getMethods()) {
                 if (m.getName().equals("play") && m.getParameterCount() == 3) {
                     m.invoke(soundBuilderObj, player, volume, pitch);
