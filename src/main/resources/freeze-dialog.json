@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Byl si Zmražen",
+    "color": "white"
+  },
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "contents": {
+        "text": "Byl si zmražen hráčem §c%freezed-by%§7, momentálně jsi v naprostém bezpečí, nikdo tě nemůže zabít, nemůžeš umřít, nemůžeš psát do chatu a nemůžeš používat příkazy. Z tohoto menu se můžeš odpojit pouze kliknutím na varovací ikonku a následně se pomocí tlačítka odpojit. Pokud se však odpojíte budete nahlášení admin teamu serveru jakožto podezřelí z nepovolených modifikací či jiných nepovolených aktivit. V případě že se cítíte být nevinní vyčkejte než vás někdo z admin teamu kontaktuje prostřednictvím našeho discordu, nebo si na našem discordu založte ticket a zdělte nám zde vaší situaci. Následně postupjte podle pokynů pověřeného člena admin teamu.",
+        "color": "gray"
+      },
+      "width": 300
+    }
+  ],
+  "can_close_with_escape": false,
+  "pause": true,
+  "action": {
+    "label": {
+      "text": "Discord Odkaz (Kopírovat)",
+      "color": "blue"
+    },
+    "action": {
+      "type": "minecraft:copy_to_clipboard",
+      "value": "https://discord.gg/dMv59ydPaM"
+    }
+  }
+}
