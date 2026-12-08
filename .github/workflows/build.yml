@@ -21,7 +21,6 @@ jobs:
       - name: Calculate dynamic build version (X.Y.Z)
         id: calc_version
         run: |
-          # Počítá pořadové číslo buildu podle počtu commitů v aktuální větvi (1, 2, 3... 48 -> 0.4.8, 657 -> 6.5.7)
           BUILD_NUM=$(git rev-list --count HEAD)
           if [ "$BUILD_NUM" -lt 1 ]; then
             BUILD_NUM=1
@@ -44,8 +43,10 @@ jobs:
           java-version: "25"
           cache: maven
 
-      - name: Build with Maven
-        run: mvn -B package -Drevision=${{ steps.calc_version.outputs.version }}
+      - name: Set dynamic version in pom.xml and build JAR
+        run: |
+          mvn -B versions:set -DnewVersion=${{ steps.calc_version.outputs.version }} -DgenerateBackupPoms=false
+          mvn -B package
 
       - name: Prepare numbered and PlayerFreeze.jar artifacts
         run: |
