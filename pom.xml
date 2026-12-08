@@ -10,7 +10,7 @@
     <packaging>jar</packaging>
 
     <name>PlayerFreeze</name>
-    <description>Paper 26.3 freeze plugin with dialog, notifications and Discord webhook</description>
+    <description>Paper 26.3 freeze plugin with dialog, Nexo/Bukkit sound, chat and Discord notifications</description>
 
     <properties>
         <maven.compiler.source>25</maven.compiler.source>
