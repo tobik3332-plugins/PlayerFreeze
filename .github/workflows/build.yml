@@ -51,14 +51,14 @@ jobs:
       - name: Build with Maven
         run: mvn -B package -Drevision=${{ steps.calc_version.outputs.version }}
 
-      - name: Prepare single PlayerFreeze.jar artifact
+      - name: Prepare PlayerFreeze-X.Y.Z.jar artifact
         run: |
           rm -rf dist
           mkdir -p dist
-          cp target/PlayerFreeze.jar "dist/PlayerFreeze.jar"
+          cp target/PlayerFreeze.jar "dist/PlayerFreeze-${{ steps.calc_version.outputs.version }}.jar"
 
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v5
         with:
-          name: PlayerFreeze-Build-${{ steps.calc_version.outputs.build_num }}-${{ steps.calc_version.outputs.version }}
-          path: dist/PlayerFreeze.jar
+          name: PlayerFreeze-${{ steps.calc_version.outputs.version }}
+          path: dist/PlayerFreeze-${{ steps.calc_version.outputs.version }}.jar
