@@ -16,12 +16,16 @@ permissions-info:
 # Interval (v ticích, 20 ticků = 1s) pro kontrolu, zda má zmražený hráč otevřený dialog
 dialog-reopen-interval-ticks: 10
 
-# Nastavení zvuku při zmrazení hráče
-# - Pro běžný zvuk: např. "ENTITY_ENDER_DRAGON_GROWL" nebo "minecraft:entity.warden.roar"
-# - Pro zvuk z Nexo: "nexo-<song_id>", např. "nexo-freeze_alarm"
+# Zvuky (podpora běžných zvuků i Nexo ve formátu "nexo-<song_id>")
 freeze-sound:
   enabled: true
   sound: "ENTITY_EXPERIENCE_ORB_PICKUP"
+  volume: 1.0
+  pitch: 1.0
+
+unfreeze-sound:
+  enabled: true
+  sound: "ENTITY_PLAYER_LEVELUP"
   volume: 1.0
   pitch: 1.0
 
@@ -36,7 +40,7 @@ discord-webhook:
     quit: "Zmražený hráč **%player%** se odpojil ze serveru (zmrazil: **%by%**)."
     join: "Zmražený hráč **%player%** se znovu připojil na server (zmrazil: **%by%**)."
 
-# Dostupné placeholdery v chatových zprávách: %player%, %by%
+# Dostupné placeholdery: %player%, %by%, %freezed-by%
 messages:
   no-permission: "&cNa tento příkaz nemáš oprávnění."
   player-not-found: "&cHráč &f%player% &cnebyl nalezen nebo není online."
@@ -51,6 +55,13 @@ messages:
   usage-freeze: "&cPoužití: /freeze <hráč>"
   usage-unfreeze: "&cPoužití: /unfreeze <hráč>"
   usage-reload: "&cPoužití: /playerfreeze reload"
+
+  # Zprávy posílané přímo konkrétnímu zmraženému/rozmraženému hráči do chatu
+  target:
+    on-freeze: "&cByl jsi zmražen hráčem &f%by%&c. Nehýbej se a řiď se pokyny v dialogu."
+    on-join-while-frozen: "&cStále jsi zmražen hráčem &f%by%&c."
+    on-dialog-reopen: "&cDialog nelze zavřít, dokud jsi zmražen hráčem &f%by%&c."
+    on-unfreeze: "&aByl jsi rozmražen hráčem &f%by%&a, můžeš opět normálně hrát."
 
   # Notifikace zasílané všem hráčům s permisí playerfreeze.notifi
   notify:
