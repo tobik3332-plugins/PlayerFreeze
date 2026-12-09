@@ -18,9 +18,7 @@ public class FreezeManager {
     private final File frozenDataFile;
     private final Map<UUID, String> frozenPlayers = new ConcurrentHashMap<>();
     private final Map<UUID, Boolean> previousAllowFlight = new ConcurrentHashMap<>();
-    private final Map<UUID, Long> lastDialogOpenMillis = new ConcurrentHashMap<>();
-    private final Set<UUID> needsDialogReopen = ConcurrentHashMap.newKeySet();
-    private final Set<UUID> notifiedDialogClose = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> notifiedDialogReopen = ConcurrentHashMap.newKeySet();
 
     public FreezeManager(PlayerFreezePlugin plugin) {
         this.plugin = plugin;
@@ -42,13 +40,12 @@ public class FreezeManager {
         previousAllowFlight.put(uuid, target.getAllowFlight());
         target.setFlying(false);
         target.setAllowFlight(true);
-        needsDialogReopen.remove(uuid);
-        notifiedDialogClose.remove(uuid);
+        notifiedDialogReopen.remove(uuid);
         saveFrozenData();
 
         plugin.getSoundPlayer().playFreezeSound(target);
         target.sendMessage(plugin.getFormattedMessage("messages.target.on-freeze", target.getName(), frozenBy));
-        openAndTrackDialog(target, frozenBy, false);
+        plugin.getDialogManager().openFreezeDialog(target, frozenBy);
         plugin.notifyEvent("freeze", target.getName(), frozenBy);
     }
 
@@ -56,9 +53,7 @@ public class FreezeManager {
         String frozenBy = getFrozenBy(targetId);
         frozenPlayers.remove(targetId);
         Boolean prevFlight = previousAllowFlight.remove(targetId);
-        lastDialogOpenMillis.remove(targetId);
-        needsDialogReopen.remove(targetId);
-        notifiedDialogClose.remove(targetId);
+        notifiedDialogReopen.remove(targetId);
         saveFrozenData();
 
         Player target = Bukkit.getPlayer(targetId);
@@ -73,26 +68,9 @@ public class FreezeManager {
         plugin.notifyEvent("unfreeze", targetName, frozenBy.isEmpty() ? unfrozenBy : unfrozenBy);
     }
 
-    public void markDialogClosedByPlayer(UUID playerId) {
-        if (isFrozen(playerId)) {
-            needsDialogReopen.add(playerId);
-        }
-    }
-
-    private void openAndTrackDialog(Player player, String frozenBy, boolean sendReopenMessage) {
-        UUID uuid = player.getUniqueId();
-        lastDialogOpenMillis.put(uuid, System.currentTimeMillis());
-        if (sendReopenMessage && notifiedDialogClose.add(uuid)) {
-            player.sendMessage(plugin.getFormattedMessage("messages.target.on-dialog-reopen", player.getName(), frozenBy));
-        }
-        plugin.getDialogManager().openFreezeDialog(player, frozenBy);
-    }
-
     public void handleQuit(Player player) {
         UUID uuid = player.getUniqueId();
-        lastDialogOpenMillis.remove(uuid);
-        needsDialogReopen.remove(uuid);
-        notifiedDialogClose.remove(uuid);
+        notifiedDialogReopen.remove(uuid);
         if (isFrozen(uuid)) {
             String frozenBy = getFrozenBy(uuid);
             plugin.notifyEvent("quit", player.getName(), frozenBy);
@@ -106,23 +84,18 @@ public class FreezeManager {
             previousAllowFlight.putIfAbsent(uuid, player.getAllowFlight());
             player.setFlying(false);
             player.setAllowFlight(true);
-            needsDialogReopen.remove(uuid);
-            notifiedDialogClose.remove(uuid);
+            notifiedDialogReopen.remove(uuid);
             plugin.notifyEvent("join", player.getName(), frozenBy);
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline() && isFrozen(uuid)) {
                     player.sendMessage(plugin.getFormattedMessage("messages.target.on-join-while-frozen", player.getName(), frozenBy));
-                    openAndTrackDialog(player, frozenBy, false);
+                    plugin.getDialogManager().openFreezeDialog(player, frozenBy);
                 }
             }, 5L);
         }
     }
 
     public void reopenDialogsForAllFrozen() {
-        boolean forceReopen = plugin.getConfig().getBoolean("reopen-even-if-not-closed", false);
-        long cooldownMillis = Math.max(1L, plugin.getConfig().getLong("dialog-reopen-cooldown-seconds", 15L)) * 1000L;
-        long now = System.currentTimeMillis();
-
         for (Map.Entry<UUID, String> entry : frozenPlayers.entrySet()) {
             UUID uuid = entry.getKey();
             String frozenBy = entry.getValue();
@@ -130,23 +103,17 @@ public class FreezeManager {
             if (player != null && player.isOnline()) {
                 player.setFlying(false);
                 player.setAllowFlight(true);
-
-                boolean closedByEvent = needsDialogReopen.remove(uuid);
-                long lastOpen = lastDialogOpenMillis.getOrDefault(uuid, 0L);
-                boolean cooldownElapsed = (now - lastOpen) >= cooldownMillis;
-
-                if (forceReopen || closedByEvent || cooldownElapsed) {
-                    openAndTrackDialog(player, frozenBy, closedByEvent);
+                if (notifiedDialogReopen.add(uuid)) {
+                    player.sendMessage(plugin.getFormattedMessage("messages.target.on-dialog-reopen", player.getName(), frozenBy));
                 }
+                plugin.getDialogManager().openFreezeDialog(player, frozenBy);
             }
         }
     }
 
     public void loadFrozenData() {
         frozenPlayers.clear();
-        lastDialogOpenMillis.clear();
-        needsDialogReopen.clear();
-        notifiedDialogClose.clear();
+        notifiedDialogReopen.clear();
         if (!frozenDataFile.exists()) {
             return;
         }
