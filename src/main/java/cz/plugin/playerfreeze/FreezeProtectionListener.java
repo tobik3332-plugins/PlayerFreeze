@@ -1,10 +1,8 @@
 package cz.plugin.playerfreeze;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -24,9 +22,7 @@ import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
-import org.bukkit.plugin.EventExecutor;
 
-import java.lang.reflect.Method;
 import java.util.Locale;
 
 public class FreezeProtectionListener implements Listener {
@@ -35,55 +31,6 @@ public class FreezeProtectionListener implements Listener {
 
     public FreezeProtectionListener(PlayerFreezePlugin plugin) {
         this.plugin = plugin;
-        registerOptionalDialogCloseListener();
-    }
-
-    /**
-     * Pokud verze Paper API nabízí událost uzavření dialogu, zachytí ji a označí dialog k opětovnému otevření,
-     * aby se otevřený dialog nepřepisoval během čtení a scrollování dolů.
-     */
-    private void registerOptionalDialogCloseListener() {
-        String[] candidateEventClasses = {
-                "io.papermc.paper.event.player.PlayerCloseDialogEvent",
-                "io.papermc.paper.event.dialog.DialogCloseEvent",
-                "io.papermc.paper.event.player.PlayerDialogCloseEvent"
-        };
-
-        for (String className : candidateEventClasses) {
-            try {
-                Class<?> rawClass = Class.forName(className);
-                if (!Event.class.isAssignableFrom(rawClass)) {
-                    continue;
-                }
-                @SuppressWarnings("unchecked")
-                Class<? extends Event> eventClass = (Class<? extends Event>) rawClass;
-
-                EventExecutor executor = (listener, event) -> {
-                    if (!eventClass.isInstance(event)) {
-                        return;
-                    }
-                    try {
-                        Method getPlayerMethod = eventClass.getMethod("getPlayer");
-                        Object playerObj = getPlayerMethod.invoke(event);
-                        if (playerObj instanceof Player player && plugin.getFreezeManager().isFrozen(player.getUniqueId())) {
-                            plugin.getFreezeManager().markDialogClosedByPlayer(player.getUniqueId());
-                        }
-                    } catch (ReflectiveOperationException ignored) {
-                    }
-                };
-
-                Bukkit.getPluginManager().registerEvent(
-                        eventClass,
-                        this,
-                        EventPriority.MONITOR,
-                        executor,
-                        plugin,
-                        true
-                );
-                break;
-            } catch (ClassNotFoundException ignored) {
-            }
-        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
