@@ -14,9 +14,12 @@ permissions-info:
   playerfreeze-notifi: "playerfreeze.notifi - Zasílá upozornění ve hře o zmrazení, rozmrazení, odpojení a připojení zmraženého hráče."
 
 # Interval (v ticích, 20 ticků = 1s) pro kontrolu stavu dialogu
-dialog-reopen-interval-ticks: 10
+dialog-reopen-interval-ticks: 20
 
-# Pokud je false, dialog se při listování / čtení nepřepisuje dokud ho hráč nezavře
+# Kolik sekund po otevření dialogu má hráč klid na čtení a listování před dalším znovuotevřením
+dialog-reopen-cooldown-seconds: 15
+
+# Pokud je true, znovu otevře dialog při každém běhu intervalu bez čekání na cooldown
 reopen-even-if-not-closed: false
 
 # Zvuky (podpora běžných zvuků i Nexo ve formátu "nexo-<song_id>")
